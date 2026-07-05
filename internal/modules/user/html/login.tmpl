@@ -1,0 +1,91 @@
+{{ define "modules/user/html/login" }}
+    {{ template "templates/layouts/html/head" .}}
+    {{ template "templates/layouts/html/navbar" .}}
+
+    <div class="auth-page-container">
+        <!-- Left Branding Column -->
+        <div class="auth-branding">
+            <div class="branding-logo">
+                <i class="fa-solid fa-camera-retro"></i>
+                <span>摄影世界</span>
+            </div>
+            <h1 class="branding-slogan">光影艺术 · 记录生活与美好</h1>
+            <p class="branding-subtext">
+                用镜头定格瞬间，分享风光旅行游记、市井人文街头与复古胶片情怀。
+            </p>
+            
+            <div class="branding-features">
+                <div class="feature-badge-card">
+                    <div class="badge-icon-wrapper">
+                        <i class="fa-solid fa-mountain-sun"></i>
+                    </div>
+                    <div class="badge-text">
+                        <span class="badge-title">探索奇境</span>
+                        <span class="badge-desc">探寻极致自然风光与璀璨星轨</span>
+                    </div>
+                </div>
+                <div class="feature-badge-card">
+                    <div class="badge-icon-wrapper">
+                        <i class="fa-solid fa-street-view"></i>
+                    </div>
+                    <div class="badge-text">
+                        <span class="badge-title">市井温度</span>
+                        <span class="badge-desc">记录斑驳光影下的城市记忆</span>
+                    </div>
+                </div>
+                <div class="feature-badge-card">
+                    <div class="badge-icon-wrapper">
+                        <i class="fa-solid fa-film"></i>
+                    </div>
+                    <div class="badge-text">
+                        <span class="badge-title">复古颗粒</span>
+                        <span class="badge-desc">沉淀底片上的复古胶片情怀</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Form Card Column -->
+        <div class="auth-card-wrapper">
+            <div class="auth">
+                <div class="auth-header-wrapper">
+                    <h2 class="auth-title">登录您的账户</h2>
+                    <p class="auth-subtitle">用镜头发现美，用快门定格爱</p>
+                </div>
+
+                <form class="auth-container" method="POST" action="/login">
+                    <p>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-envelope input-icon"></i>
+                            <input type="email" id="email" name="email" placeholder="请输入您的电子邮箱地址" value="{{ range .OLD.email }}{{.}}{{end}}" required>
+                        </div>
+                        <span class="text-danger">{{ .ERRORS.email }}</span>
+                    </p>
+                    <p>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-lock input-icon"></i>
+                            <input type="password" id="password" name="password" placeholder="请输入账户登录密码" required>
+                        </div>
+                        <span class="text-danger">{{ .ERRORS.password }}</span>
+                    </p>
+
+                    <div class="auth-remember-row">
+                        <label>
+                            <input type="checkbox" name="remember" checked>
+                            记住账户
+                        </label>
+                    </div>
+
+                    <p><button type="submit">登 录</button></p>
+                </form>
+                <p class="text-center mt-3" style="font-size: 0.9rem; color: var(--text-muted);">
+                    没有账号？<a href="/register" style="font-weight: 600;">立即注册</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    {{ template "templates/layouts/html/footer" .}}
+    {{ template "templates/layouts/html/foot" .}}
+
+{{ end }}

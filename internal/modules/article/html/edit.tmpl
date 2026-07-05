@@ -1,0 +1,278 @@
+{{ define "modules/article/html/edit" }}
+    {{ template "templates/layouts/html/head" .}}
+    {{ template "templates/layouts/html/navbar" .}}
+    {{ template "templates/layouts/html/header" .}}
+
+    <style>
+        .article-form-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: #fff;
+            border-radius: 15px;
+            box-shadow: 0 2px 15px rgba(0,0,0,.05);
+        }
+
+        .form-group {
+            margin-bottom: 2rem;
+        }
+
+        .form-label {
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+            color: #2d3436;
+            font-size: 1.1rem;
+        }
+
+        .image-preview {
+            margin-top: 1rem;
+            position: relative;
+            width: 100%;
+            height: 300px;
+            background: #f8f9fa;
+            border: 2px dashed #e2e8f0;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .image-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 1;
+        }
+
+        .image-preview .placeholder {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            color: #a0aec0;
+            font-size: 1.1rem;
+            text-align: center;
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.9);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            z-index: 2;
+            opacity: 0;
+        }
+
+        .image-preview:hover .placeholder {
+            opacity: 1;
+        }
+
+        .image-preview:hover {
+            border-color: #007bff;
+            cursor: pointer;
+        }
+
+        .image-preview .placeholder i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #007bff;
+        }
+
+        .text-danger {
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+        }
+    </style>
+
+    <!-- Begin Form
+    ================================================== -->
+    <div class="col-md-12 col-xs-12">
+        <form class="article-form-container" action="/articles/{{ .article.ID }}/update" method="POST" enctype="multipart/form-data">
+            <div class="form-group">
+                <label class="form-label" for="title">文章标题</label>
+                <input type="text" class="form-control" name="title" id="title" placeholder="请输入标题" required value="{{ .article.Title }}">
+                <span class="text-danger">{{ .ERRORS.title }}</span>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="image">文章封面</label>
+                <input type="file" class="d-none" name="image" id="image" accept="image/*" onchange="handleImageChange(this)">
+                <div class="image-preview" onclick="document.getElementById('image').click()">
+                    {{ if .article.Image }}
+                        <img src="{{ .article.Image }}" alt="文章封面" style="width: 100%; height: 100%; object-fit: cover;">
+                        <div class="placeholder" style="opacity: 0;">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <div>点击或拖拽图片到这里更换图片</div>
+                            <small class="text-muted">支持 jpg、jpeg、png、gif 格式，最大 2MB</small>
+                        </div>
+                    {{ else }}
+                        <div class="placeholder">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <div>点击或拖拽图片到这里上传</div>
+                            <small class="text-muted">支持 jpg、jpeg、png、gif 格式，最大 2MB</small>
+                        </div>
+                    {{ end }}
+                </div>
+                <span class="text-danger">{{ .ERRORS.image }}</span>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="document">
+                    <i class="fas fa-file-alt"></i>文档附件
+                </label>
+                <input type="file" class="form-control" name="document" id="document" accept=".pdf,.doc,.docx,.txt" onchange="handleDocumentChange(this)">
+                {{ if .article.Document }}
+                    <div class="current-document mt-2">
+                        <p class="mb-1">当前文档：</p>
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-file-alt text-primary mr-2"></i>
+                            <a href="{{ .article.Document }}" class="text-primary" download>下载查看</a>
+                        </div>
+                    </div>
+                {{ end }}
+                <small class="text-muted d-block mt-2">支持 PDF、Word、TXT 格式文档，最大 10MB</small>
+                <span class="text-danger">{{ .ERRORS.document }}</span>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="content">文章内容</label>
+                <textarea class="form-control" name="content" id="content" placeholder="请输入内容" required rows="10">{{ .article.Content }}</textarea>
+                <span class="text-danger">{{ .ERRORS.content }}</span>
+            </div>
+
+            <div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> 保存修改
+                </button>
+                <a href="/articles/{{ .article.ID }}" class="btn btn-secondary">取消</a>
+            </div>
+        </form>
+    </div>
+    <!-- End Form
+    ================================================== -->
+
+    <script>
+    function handleImageChange(input) {
+        if (input.files && input.files[0]) {
+            // 检查文件大小
+            const fileSize = input.files[0].size / 1024 / 1024; // 转换为 MB
+            if (fileSize > 2) {
+                alert('图片大小不能超过 2MB');
+                input.value = ''; // 清空选择
+                return;
+            }
+
+            // 检查文件类型
+            const fileType = input.files[0].type;
+            const allowedTypes = ['image/jpeg', 'image/png', 'image/gif'];
+            if (!allowedTypes.includes(fileType)) {
+                alert('只支持 jpg、jpeg、png、gif 格式的图片');
+                input.value = ''; // 清空选择
+                return;
+            }
+
+            // 预览图片
+            const reader = new FileReader();
+            const preview = document.querySelector('.image-preview');
+            
+            reader.onload = function(e) {
+                const currentPlaceholder = preview.querySelector('.placeholder');
+                const currentImage = preview.querySelector('img');
+                
+                if (currentImage) {
+                    currentImage.src = e.target.result;
+                } else {
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.alt = "预览图片";
+                    preview.insertBefore(img, currentPlaceholder);
+                }
+                
+                if (currentPlaceholder) {
+                    currentPlaceholder.style.opacity = '0';
+                } else {
+                    const placeholder = document.createElement('div');
+                    placeholder.className = 'placeholder';
+                    placeholder.innerHTML = `
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <div>点击或拖拽图片到这里更换图片</div>
+                        <small class="text-muted">支持 jpg、jpeg、png、gif 格式，最大 2MB</small>
+                    `;
+                    preview.appendChild(placeholder);
+                }
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    // 拖拽上传功能
+    const imagePreview = document.querySelector('.image-preview');
+    
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        imagePreview.addEventListener(eventName, preventDefaults, false);
+    });
+
+    function preventDefaults (e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+
+    ['dragenter', 'dragover'].forEach(eventName => {
+        imagePreview.addEventListener(eventName, highlight, false);
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+        imagePreview.addEventListener(eventName, unhighlight, false);
+    });
+
+    function highlight(e) {
+        imagePreview.classList.add('border-primary');
+    }
+
+    function unhighlight(e) {
+        imagePreview.classList.remove('border-primary');
+    }
+
+    imagePreview.addEventListener('drop', handleDrop, false);
+
+    function handleDrop(e) {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        const input = document.getElementById('image');
+        input.files = files;
+        handleImageChange(input);
+    }
+
+    function handleDocumentChange(input) {
+        if (input.files && input.files[0]) {
+            // 检查文件大小
+            const fileSize = input.files[0].size / 1024 / 1024; // 转换为 MB
+            if (fileSize > 10) {
+                alert('文档大小不能超过 10MB');
+                input.value = ''; // 清空选择
+                return;
+            }
+
+            // 检查文件类型
+            const fileName = input.files[0].name.toLowerCase();
+            const allowedExtensions = ['.pdf', '.doc', '.docx', '.txt'];
+            if (!allowedExtensions.some(ext => fileName.endsWith(ext))) {
+                alert('只支持 PDF、Word、TXT 格式的文档');
+                input.value = ''; // 清空选择
+                return;
+            }
+        }
+    }
+    </script>
+
+    {{ template "templates/layouts/html/footer" .}}
+    {{ template "templates/layouts/html/foot" .}}
+{{ end }} 

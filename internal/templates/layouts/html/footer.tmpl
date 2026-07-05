@@ -1,0 +1,167 @@
+{{ define "templates/layouts/html/footer" }}
+<style>
+    /* 页尾基础样式 */
+    .footer {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        padding: 4rem 0;
+        position: relative;
+        overflow: hidden;
+        margin-top: 4rem;
+    }
+
+    /* 背景装饰 */
+    .footer::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(45deg, #007bff, #00c6ff);
+    }
+
+    /* 内容容器 */
+    .footer-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 2rem;
+    }
+
+    /* 版权信息 */
+    .copyright {
+        color: #2d3436;
+        font-size: 1rem;
+        margin: 1rem 0;
+        display: flex;
+        align-items: center;
+    }
+
+    .copyright i {
+        color: #e74c3c;
+        margin: 0 0.5rem;
+        animation: heartbeat 1.5s ease infinite;
+    }
+
+    @keyframes heartbeat {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.2); }
+        100% { transform: scale(1); }
+    }
+
+    /* 社交媒体链接 */
+    .social-links {
+        display: flex;
+        gap: 1rem;
+        margin: 1rem 0;
+    }
+
+    .social-link {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #2d3436;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .social-link:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        color: #fff;
+    }
+
+    .social-link.github:hover {
+        background: #333;
+    }
+
+    .social-link.twitter:hover {
+        background: #1da1f2;
+    }
+
+    .social-link.weibo:hover {
+        background: #e6162d;
+    }
+
+    /* 主题信息 */
+    .theme-info {
+        color: #636e72;
+        font-size: 0.9rem;
+        margin: 1rem 0;
+        text-align: right;
+    }
+
+    .theme-info a {
+        color: #007bff;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .theme-info a:hover {
+        color: #0056b3;
+        text-decoration: underline;
+    }
+
+    /* 响应式设计 */
+    @media (max-width: 768px) {
+        .footer {
+            padding: 3rem 0;
+        }
+
+        .footer-content {
+            flex-direction: column;
+            text-align: center;
+            padding: 0 1rem;
+        }
+
+        .copyright, .social-links, .theme-info {
+            margin: 1rem 0;
+        }
+
+        .social-links {
+            justify-content: center;
+        }
+
+        .theme-info {
+            text-align: center;
+        }
+    }
+</style>
+
+<!-- Begin Footer -->
+<footer class="footer">
+    <div class="footer-content">
+        <div class="copyright">
+            <span>Copyright &copy; {{ .Year }} {{ .APP_NAME }}</span>
+            <i class="fas fa-heart"></i>
+            <span>用代码传递美好</span>
+        </div>
+        
+        <div class="social-links">
+            <a href="https://github.com" target="_blank" class="social-link github">
+                <i class="fab fa-github"></i>
+            </a>
+            <a href="https://twitter.com" target="_blank" class="social-link twitter">
+                <i class="fab fa-twitter"></i>
+            </a>
+            <a href="https://weibo.com" target="_blank" class="social-link weibo">
+                <i class="fab fa-weibo"></i>
+            </a>
+        </div>
+
+        <div class="theme-info">
+            主题设计：<a href="https://www.wowthemes.net" target="_blank">WowThemes.net</a>
+        </div>
+    </div>
+</footer>
+<!-- End Footer -->
+{{ end }}

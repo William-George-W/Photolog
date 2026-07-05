@@ -1,0 +1,306 @@
+{{ define "search" }}
+    {{ template "templates/layouts/html/head" .}}
+    {{ template "templates/layouts/html/navbar" .}}
+    {{ template "templates/layouts/html/header" .}}
+
+    <style>
+        /* 全局样式 */
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8eb 100%);
+        }
+
+        /* 搜索结果容器 */
+        .search-results {
+            padding: 4rem 0;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* 搜索标题 */
+        .section-title {
+            text-align: center;
+            margin-bottom: 3rem;
+            position: relative;
+            padding-bottom: 1.5rem;
+        }
+
+        .section-title h2 {
+            font-size: 2.5rem;
+            color: #2d3436;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .section-title p {
+            color: #636e72;
+            font-size: 1.2rem;
+            margin: 0;
+        }
+
+        .section-title p span {
+            color: #007bff;
+            font-weight: 600;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(45deg, #007bff, #00c6ff);
+            border-radius: 2px;
+        }
+
+        /* 文章卡片 */
+        .article-item {
+            background: #fff;
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            animation: fadeIn 0.5s ease-out;
+            animation-fill-mode: both;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .article-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border-color: #007bff;
+        }
+
+        /* 文章元信息 */
+        .article-meta {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .article-meta img {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            margin-right: 1rem;
+            border: 2px solid #007bff;
+            padding: 2px;
+            transition: all 0.3s ease;
+        }
+
+        .article-item:hover .article-meta img {
+            transform: scale(1.1);
+        }
+
+        .article-meta .author {
+            font-weight: 600;
+            color: #2d3436;
+            margin-right: 1rem;
+            transition: color 0.3s ease;
+        }
+
+        .article-meta .date {
+            color: #b2bec3;
+            font-size: 0.9rem;
+        }
+
+        /* 文章标题 */
+        .article-item h3 {
+            margin-bottom: 1.5rem;
+        }
+
+        .article-item h3 a {
+            color: #2d3436;
+            font-size: 1.8rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: color 0.3s ease;
+            display: block;
+            line-height: 1.4;
+        }
+
+        .article-item h3 a:hover {
+            color: #007bff;
+        }
+
+        /* 文章摘要 */
+        .article-excerpt {
+            color: #636e72;
+            font-size: 1.1rem;
+            line-height: 1.8;
+            margin-bottom: 1.5rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* 阅读更多按钮 */
+        .read-more {
+            display: inline-flex;
+            align-items: center;
+            color: #007bff;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .read-more i {
+            margin-left: 0.5rem;
+            transition: transform 0.3s ease;
+        }
+
+        .read-more:hover {
+            color: #0056b3;
+        }
+
+        .read-more:hover i {
+            transform: translateX(5px);
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            margin-top: 2rem;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: #007bff;
+            margin-bottom: 1.5rem;
+            opacity: 0.5;
+        }
+
+        .empty-state p {
+            color: #636e72;
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+        }
+
+        .empty-state .search-tips {
+            text-align: left;
+            max-width: 400px;
+            margin: 0 auto;
+            color: #2d3436;
+            font-size: 1rem;
+            line-height: 1.8;
+        }
+
+        .empty-state .search-tips li {
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .empty-state .search-tips li i {
+            font-size: 1rem;
+            margin-right: 0.8rem;
+            opacity: 1;
+            color: #00b894;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .search-results {
+                padding: 2rem 1rem;
+            }
+
+            .section-title h2 {
+                font-size: 2rem;
+            }
+
+            .section-title p {
+                font-size: 1rem;
+            }
+
+            .article-item {
+                padding: 1.5rem;
+            }
+
+            .article-item h3 a {
+                font-size: 1.4rem;
+            }
+
+            .article-excerpt {
+                font-size: 1rem;
+                -webkit-line-clamp: 2;
+            }
+
+            .article-meta {
+                flex-wrap: wrap;
+            }
+
+            .article-meta > * {
+                margin-bottom: 0.5rem;
+            }
+        }
+    </style>
+
+    <!-- Begin Search Results -->
+    <div class="container">
+        <div class="search-results">
+            <div class="section-title">
+                <h2>搜索结果</h2>
+                <p>关键词 "<span>{{ .query }}</span>" 的搜索结果</p>
+            </div>
+
+            {{ if .articles.Data }}
+                {{ range .articles.Data }}
+                    <div class="article-item">
+                        <div class="article-meta">
+                            {{ if .User }}
+                                <img src="{{ .User.Image }}" alt="{{ .User.Name }}">
+                                <span class="author">{{ .User.Name }}</span>
+                            {{ end }}
+                            <span class="date">{{ .CreatedAt }}</span>
+                        </div>
+                        <h3>
+                            <a href="/articles/{{ .ID }}">{{ .Title }}</a>
+                        </h3>
+                        {{ if .Content }}
+                            <div class="article-excerpt">
+                                {{ .Content }}
+                            </div>
+                        {{ end }}
+                        <a href="/articles/{{ .ID }}" class="read-more">
+                            阅读全文 <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                {{ end }}
+            {{ else }}
+                <div class="empty-state">
+                    <i class="fas fa-search"></i>
+                    <p>没有找到相关文章</p>
+                    <ul class="search-tips">
+                        <li><i class="fas fa-check"></i>尝试使用不同的关键词</li>
+                        <li><i class="fas fa-check"></i>确保所有单词拼写正确</li>
+                        <li><i class="fas fa-check"></i>使用更一般的关键词</li>
+                        <li><i class="fas fa-check"></i>减少关键词数量</li>
+                    </ul>
+                </div>
+            {{ end }}
+        </div>
+    </div>
+    <!-- End Search Results -->
+
+    {{ template "templates/layouts/html/footer" .}}
+    {{ template "templates/layouts/html/foot" .}}
+{{ end }} 

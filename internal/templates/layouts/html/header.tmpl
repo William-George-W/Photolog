@@ -1,0 +1,105 @@
+{{ define "templates/layouts/html/header" }}
+<style>
+    /* 头部区域样式 */
+    .mainheading {
+        text-align: center;
+        padding: 6rem 0 3rem;
+        background: linear-gradient(135deg, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.9) 100%);
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* 背景装饰 */
+    .mainheading::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(45deg, rgba(0,123,255,0.05) 0%, rgba(0,198,255,0.05) 100%);
+        transform: skewY(-6deg);
+        transform-origin: top left;
+    }
+
+    /* 站点标题 */
+    .sitetitle {
+        font-size: 3.5rem;
+        font-weight: 800;
+        color: #2d3436;
+        margin-bottom: 1.5rem;
+        position: relative;
+        display: inline-block;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+    }
+
+    .sitetitle::after {
+        content: '';
+        position: absolute;
+        bottom: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 80%;
+        height: 4px;
+        background: linear-gradient(45deg, #007bff, #00c6ff);
+        border-radius: 2px;
+    }
+
+    /* 副标题 */
+    .lead {
+        font-size: 1.5rem;
+        color: #636e72;
+        max-width: 600px;
+        margin: 0 auto;
+        position: relative;
+        padding: 0 1rem;
+    }
+
+    /* 动画效果 */
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .sitetitle {
+        animation: fadeInUp 0.8s ease-out;
+    }
+
+    .lead {
+        animation: fadeInUp 0.8s ease-out 0.2s both;
+    }
+
+    /* 响应式设计 */
+    @media (max-width: 768px) {
+        .mainheading {
+            padding: 4rem 0 2rem;
+        }
+
+        .sitetitle {
+            font-size: 2.5rem;
+        }
+
+        .lead {
+            font-size: 1.2rem;
+        }
+    }
+</style>
+
+<!-- Begin Site Title -->
+<div class="container">
+    <div class="mainheading">
+        <h1 class="sitetitle">摄影世界</h1>
+        <p class="lead">
+            记录生活，分享美好
+        </p>
+    </div>
+</div>
+<!-- End Site Title -->
+{{ end }}

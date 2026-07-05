@@ -1,0 +1,862 @@
+{{ define "templates/layouts/html/profile" }}
+    {{ template "templates/layouts/html/head" .}}
+    {{ template "templates/layouts/html/navbar" .}}
+    {{ template "templates/layouts/html/header" .}}
+
+    <style>
+        /* 全局样式优化 */
+        .profile-page {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8eb 100%);
+            min-height: calc(100vh - 60px);
+            padding: 3rem 0;
+            margin-top: -20px;
+        }
+
+        /* 卡片基础样式优化 */
+        .card {
+            border: none;
+            border-radius: 20px;
+            background: #ffffff;
+            box-shadow: 0 2px 15px rgba(0,0,0,.05);
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+        .card:hover {
+            box-shadow: 0 5px 20px rgba(0,0,0,.08);
+        }
+        .card-body {
+            padding: 2rem;
+        }
+        .card-header {
+            padding: 1.5rem 2rem;
+            background: #fff;
+            border-bottom: 1px solid #edf2f7;
+        }
+
+        /* 头像样式优化 */
+        .avatar-wrapper {
+            position: relative;
+            display: inline-block;
+            margin: 1rem 0;
+            border-radius: 50%;
+            padding: 5px;
+            background: linear-gradient(45deg, #007bff, #00d2ff);
+            box-shadow: 0 3px 15px rgba(0,123,255,.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .avatar-wrapper img {
+            border: 4px solid #fff;
+            border-radius: 50%;
+            width: 180px;
+            height: 180px;
+            object-fit: cover;
+            transition: all 0.3s ease;
+        }
+        .avatar-overlay {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            right: 5px;
+            bottom: 5px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+        .avatar-overlay i {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        .avatar-overlay span {
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        .avatar-wrapper:hover .avatar-overlay {
+            opacity: 1;
+        }
+        .avatar-wrapper:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 20px rgba(0,123,255,.3);
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 表单控件优化 */
+        .form-control {
+            border-radius: 12px;
+            padding: 0.8rem 1.2rem;
+            border: 2px solid #edf2f7;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+            background: #f8f9fa;
+        }
+        .form-control:focus {
+            border-color: #007bff;
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(0,123,255,.1);
+            transform: translateY(-2px);
+        }
+        .form-control::placeholder {
+            color: #adb5bd;
+            font-size: 0.9rem;
+        }
+        .form-label {
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+            color: #2d3436;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+        }
+        .form-label i {
+            margin-right: 0.5rem;
+            color: #007bff;
+            font-size: 1.1em;
+        }
+        .form-text {
+            color: #6c757d;
+            font-size: 0.85rem;
+            margin-top: 0.8rem;
+            display: flex;
+            align-items: center;
+        }
+        .form-text i {
+            margin-right: 0.4rem;
+            color: #adb5bd;
+        }
+
+        /* 按钮样式优化 */
+        .btn {
+            padding: 0.8rem 2rem;
+            font-weight: 600;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            font-size: 0.95rem;
+            letter-spacing: 0.5px;
+        }
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255,255,255,.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s ease, height 0.6s ease;
+        }
+        .btn:active::after {
+            width: 300px;
+            height: 300px;
+            opacity: 0;
+        }
+        .btn-primary {
+            background: linear-gradient(45deg, #007bff, #0056b3);
+            border: none;
+            box-shadow: 0 3px 10px rgba(0,123,255,.2);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,123,255,.3);
+            background: linear-gradient(45deg, #0056b3, #007bff);
+        }
+        .btn-outline-primary {
+            border: 2px solid #007bff;
+            color: #007bff;
+            background: transparent;
+            transition: all 0.3s ease;
+        }
+        .btn-outline-primary:hover {
+            background: linear-gradient(45deg, #007bff, #0056b3);
+            border-color: transparent;
+            color: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 3px 10px rgba(0,123,255,.2);
+        }
+        .btn i {
+            margin-right: 0.6rem;
+            font-size: 1em;
+            transition: transform 0.3s ease;
+        }
+        .btn:hover i {
+            transform: translateX(-3px);
+        }
+
+        /* 错误提示优化 */
+        .text-danger {
+            font-size: 0.85rem;
+            margin-top: 0.6rem;
+            display: flex;
+            align-items: center;
+            opacity: 0;
+            transform: translateY(-5px);
+            animation: showError 0.3s ease forwards;
+        }
+        .text-danger i {
+            margin-right: 0.4rem;
+            font-size: 1.1em;
+        }
+        @keyframes showError {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 信息预览区域优化 */
+        .info-preview {
+            padding: 1.5rem;
+            background: #f8f9fa;
+            border-radius: 15px;
+            margin-top: 1.5rem;
+            border: 2px solid #edf2f7;
+            transition: all 0.3s ease;
+        }
+        .info-preview:hover {
+            background: #fff;
+            box-shadow: 0 5px 15px rgba(0,0,0,.05);
+            transform: translateY(-3px);
+            border-color: #007bff;
+        }
+        .info-preview i {
+            color: #007bff;
+            width: 24px;
+            text-align: center;
+            margin-right: 0.8rem;
+            font-size: 1.1em;
+        }
+        .introduction-preview {
+            position: relative;
+            padding: 1.5rem;
+            background: #fff;
+            border-radius: 12px;
+            margin-top: 1rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,.05);
+        }
+        .introduction-preview::before {
+            content: '';
+            position: absolute;
+            left: 1.5rem;
+            top: 0;
+            width: 4px;
+            height: 100%;
+            background: #007bff;
+            border-radius: 4px;
+            opacity: 0.2;
+        }
+        .introduction-preview p {
+            padding-left: 1rem;
+            line-height: 1.6;
+        }
+
+        /* 文章卡片样式优化 */
+        .article-item {
+            padding: 1.2rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            background: #fff;
+            border: 2px solid #edf2f7;
+            transition: all 0.3s ease;
+        }
+        .article-item:hover {
+            background: #f8f9fa;
+            transform: translateX(8px);
+            border-color: #007bff;
+        }
+        .article-item h6 {
+            margin-bottom: 0.8rem;
+            font-weight: 600;
+            color: #2d3436;
+            font-size: 1.1rem;
+        }
+        .article-item a {
+            color: inherit;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+        }
+        .article-item a i {
+            margin-right: 0.8rem;
+            color: #007bff;
+            font-size: 1.2em;
+            transition: transform 0.3s ease;
+        }
+        .article-item:hover a i {
+            transform: translateX(-5px);
+        }
+        .article-item:hover a {
+            color: #007bff;
+        }
+        .article-meta {
+            font-size: 0.9rem;
+            color: #6c757d;
+            display: flex;
+            align-items: center;
+            margin-left: 2.2rem;
+        }
+        .article-meta i {
+            margin-right: 0.5rem;
+            color: #adb5bd;
+        }
+
+        /* 分区标题优化 */
+        .section-title {
+            position: relative;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #edf2f7;
+        }
+        .section-title h6 {
+            color: #2d3436;
+            font-weight: 600;
+            font-size: 1.2rem;
+            margin-bottom: 0;
+            display: flex;
+            align-items: center;
+        }
+        .section-title i {
+            color: #007bff;
+            margin-right: 0.8rem;
+            font-size: 1.3em;
+        }
+        .section-title::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -2px;
+            width: 50px;
+            height: 2px;
+            background: #007bff;
+        }
+
+        /* 空状态优化 */
+        .empty-state {
+            padding: 3rem 2rem;
+            text-align: center;
+            background: #f8f9fa;
+            border-radius: 15px;
+            margin: 1rem 0;
+            border: 2px solid #edf2f7;
+            transition: all 0.3s ease;
+        }
+        .empty-state:hover {
+            background: #fff;
+            border-color: #007bff;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,.05);
+        }
+        .empty-state i {
+            font-size: 3rem;
+            color: #007bff;
+            margin-bottom: 1.5rem;
+            opacity: 0.7;
+        }
+        .empty-state p {
+            color: #6c757d;
+            margin-bottom: 1.5rem;
+            font-size: 1rem;
+        }
+
+        /* 响应式优化 */
+        @media (max-width: 768px) {
+            .profile-page {
+                padding: 1.5rem 0;
+                margin-top: -10px;
+            }
+            .card {
+                margin-bottom: 1.5rem;
+                border-radius: 15px;
+            }
+            .card-body {
+                padding: 1.5rem;
+            }
+            .avatar-wrapper {
+                padding: 4px;
+            }
+            .avatar-wrapper img {
+                width: 140px;
+                height: 140px;
+            }
+            .form-control {
+                font-size: 16px;
+                padding: 0.7rem 1rem;
+            }
+            .btn {
+                width: 100%;
+                padding: 0.8rem;
+                margin-top: 0.5rem;
+            }
+            .article-item:hover {
+                transform: translateX(0);
+            }
+            .info-preview {
+                padding: 1.2rem;
+                margin-top: 1rem;
+            }
+            .introduction-preview {
+                padding: 1.2rem;
+            }
+            .section-title {
+                margin-bottom: 1.5rem;
+            }
+            .empty-state {
+                padding: 2rem 1.5rem;
+            }
+        }
+
+        /* 成功消息提示优化 */
+        .alert-success {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            padding: 1.2rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 3px 10px rgba(40,167,69,.2);
+            animation: slideDown 0.3s ease-out;
+        }
+        .alert-success i {
+            margin-right: 0.8rem;
+            font-size: 1.2rem;
+        }
+        @keyframes slideDown {
+            from {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* 表单分组间距优化 */
+        .form-group {
+            margin-bottom: 2rem;
+            position: relative;
+        }
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        /* 密码强度指示器优化 */
+        .password-strength {
+            height: 5px;
+            background: #edf2f7;
+            border-radius: 3px;
+            margin-top: 0.8rem;
+            overflow: hidden;
+            position: relative;
+        }
+        .password-strength::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent 50%, rgba(255,255,255,.2) 50%);
+            background-size: 10px 100%;
+        }
+        .password-strength-bar {
+            height: 100%;
+            width: 0;
+            background: #dc3545;
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 1;
+        }
+        .password-strength-bar.weak {
+            width: 33.33%;
+            background: linear-gradient(45deg, #dc3545, #f86b6b);
+        }
+        .password-strength-bar.medium {
+            width: 66.66%;
+            background: linear-gradient(45deg, #ffc107, #ffdb4d);
+        }
+        .password-strength-bar.strong {
+            width: 100%;
+            background: linear-gradient(45deg, #28a745, #34ce57);
+        }
+
+        /* 表单布局优化 */
+        .row {
+            margin: 0 -1rem;
+        }
+        .col-md-6 {
+            padding: 0 1rem;
+        }
+        
+        /* 动画效果 */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .card {
+            animation: fadeIn 0.5s ease-out;
+        }
+    </style>
+
+    <!-- Begin Profile
+    ================================================== -->
+    <div class="profile-page">
+        <div class="container">
+            {{ if .success }}
+            <div class="alert alert-success" role="alert">
+                <i class="fas fa-check-circle"></i>
+                {{ .success }}
+            </div>
+            {{ end }}
+
+            <div class="row g-4">
+                <!-- 左侧个人信息卡片 -->
+                <div class="col-md-4">
+                    <div class="card shadow mb-4">
+                        <div class="card-body text-center">
+                            <input type="file" class="d-none" id="avatar" name="avatar" accept="image/*" onchange="handleAvatarChange(this)">
+                            <div class="avatar-wrapper" role="button" onclick="document.getElementById('avatar').click()">
+                                <img src="{{ .AUTH.Image }}" alt="{{ .AUTH.Name }}" class="img-thumbnail">
+                                <div class="avatar-overlay">
+                                    <i class="fas fa-camera"></i>
+                                    <span>更换头像</span>
+                                </div>
+                            </div>
+                            <h4 class="card-title mt-4 mb-3">{{ .AUTH.Name }}</h4>
+                            <div class="info-preview">
+                                <p class="text-muted mb-2">
+                                    <i class="fas fa-envelope"></i>{{ .AUTH.Email }}
+                                </p>
+                                <div class="introduction-preview">
+                                    <p class="text-muted mb-0">
+                                        <i class="fas fa-quote-left fa-sm me-2"></i>
+                                        {{ if .AUTH.Introduction }}
+                                            {{ .AUTH.Introduction }}
+                                        {{ else }}
+                                            这个人很懒，还没有写简介...
+                                        {{ end }}
+                                        <i class="fas fa-quote-right fa-sm ms-2"></i>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 我的文章卡片 -->
+                    <div class="card shadow">
+                        <div class="card-header bg-white">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-book-open"></i>我的文章
+                                </h5>
+                                <a href="/articles/create" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-plus"></i>写文章
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            {{ if .Articles }}
+                                <div class="article-list">
+                                    {{ range .Articles }}
+                                        <div class="article-item">
+                                            <h6>
+                                                <a href="/articles/{{ .ID }}">
+                                                    <i class="fas fa-file-alt"></i>{{ .Title }}
+                                                </a>
+                                            </h6>
+                                            <div class="article-meta">
+                                                <i class="far fa-clock"></i>
+                                                <span>发布于 {{ .CreatedAt }}</span>
+                                            </div>
+                                        </div>
+                                    {{ end }}
+                                </div>
+                            {{ else }}
+                                <div class="empty-state">
+                                    <i class="fas fa-edit"></i>
+                                    <p>暂无文章，写点什么吧！</p>
+                                    <a href="/articles/create" class="btn btn-primary btn-sm">
+                                        <i class="fas fa-plus"></i>开始写作
+                                    </a>
+                                </div>
+                            {{ end }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右侧编辑表单 -->
+                <div class="col-md-8">
+                    <div class="card shadow">
+                        <div class="card-header bg-white">
+                            <h5 class="mb-0">
+                                <i class="fas fa-user-edit"></i>编辑个人信息
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <!-- 用户名表单 -->
+                            <div class="section-title">
+                                <h6><i class="fas fa-user"></i>修改用户名</h6>
+                            </div>
+                            <form action="/profile/name" method="POST">
+                                <div class="form-group">
+                                    <label for="name" class="form-label">用户名</label>
+                                    <input type="text" class="form-control" id="name" name="name" 
+                                        value="{{ .AUTH.Name }}" placeholder="请输入用户名">
+                                    {{ if index .ERRORS "name" }}
+                                    <span class="text-danger">
+                                        <i class="fas fa-exclamation-circle"></i>
+                                        {{ index .ERRORS "name" }}
+                                    </span>
+                                    {{ end }}
+                                </div>
+                                <div class="text-end mt-3">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save"></i>保存用户名
+                                    </button>
+                                </div>
+                            </form>
+
+                            <!-- 邮箱表单 -->
+                            <div class="section-title mt-5">
+                                <h6><i class="fas fa-envelope"></i>修改邮箱</h6>
+                            </div>
+                            <form action="/profile/email" method="POST">
+                                <div class="form-group">
+                                    <label for="email" class="form-label">邮箱地址</label>
+                                    <input type="email" class="form-control" id="email" name="email" 
+                                        value="{{ .AUTH.Email }}" placeholder="请输入邮箱">
+                                    {{ if index .ERRORS "email" }}
+                                    <span class="text-danger">
+                                        <i class="fas fa-exclamation-circle"></i>
+                                        {{ index .ERRORS "email" }}
+                                    </span>
+                                    {{ end }}
+                                </div>
+                                <div class="text-end mt-3">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save"></i>保存邮箱
+                                    </button>
+                                </div>
+                            </form>
+
+                            <!-- 个人简介表单 -->
+                            <div class="section-title mt-5">
+                                <h6><i class="fas fa-comment"></i>修改个人简介</h6>
+                            </div>
+                            <form action="/profile/introduction" method="POST">
+                                <div class="form-group">
+                                    <label for="introduction" class="form-label">个人简介</label>
+                                    <textarea class="form-control" id="introduction" name="introduction" 
+                                        rows="4" placeholder="请输入个人简介">{{ .AUTH.Introduction }}</textarea>
+                                    {{ if index .ERRORS "introduction" }}
+                                    <span class="text-danger">
+                                        <i class="fas fa-exclamation-circle"></i>
+                                        {{ index .ERRORS "introduction" }}
+                                    </span>
+                                    {{ end }}
+                                </div>
+                                <div class="text-end mt-3">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save"></i>保存简介
+                                    </button>
+                                </div>
+                            </form>
+
+                            <!-- 密码修改表单 -->
+                            <div class="section-title mt-5">
+                                <h6><i class="fas fa-lock"></i>修改密码</h6>
+                            </div>
+                            <form action="/profile/password" method="POST">
+                                <div class="form-group">
+                                    <label for="old_password" class="form-label">当前密码</label>
+                                    <input type="password" class="form-control" id="old_password" 
+                                        name="old_password" placeholder="请输入当前密码">
+                                    {{ if index .ERRORS "old_password" }}
+                                    <span class="text-danger">
+                                        <i class="fas fa-exclamation-circle"></i>
+                                        {{ index .ERRORS "old_password" }}
+                                    </span>
+                                    {{ end }}
+                                </div>
+                                <div class="form-group mt-3">
+                                    <label for="password" class="form-label">新密码</label>
+                                    <input type="password" class="form-control" id="password" 
+                                        name="password" placeholder="请输入新密码">
+                                    <div class="password-strength">
+                                        <div class="password-strength-bar"></div>
+                                    </div>
+                                    {{ if index .ERRORS "password" }}
+                                    <span class="text-danger">
+                                        <i class="fas fa-exclamation-circle"></i>
+                                        {{ index .ERRORS "password" }}
+                                    </span>
+                                    {{ end }}
+                                </div>
+                                <div class="form-group mt-3">
+                                    <label for="password_confirmation" class="form-label">确认新密码</label>
+                                    <input type="password" class="form-control" id="password_confirmation" 
+                                        name="password_confirmation" placeholder="请再次输入新密码">
+                                    {{ if index .ERRORS "password_confirmation" }}
+                                    <span class="text-danger">
+                                        <i class="fas fa-exclamation-circle"></i>
+                                        {{ index .ERRORS "password_confirmation" }}
+                                    </span>
+                                    {{ end }}
+                                </div>
+                                <div class="text-end mt-3">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save"></i>保存密码
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // 密码强度检测
+        const passwordInput = document.getElementById('password');
+        const strengthBar = document.querySelector('.password-strength-bar');
+
+        if (passwordInput && strengthBar) {
+            passwordInput.addEventListener('input', function() {
+                const password = this.value;
+                let strength = 0;
+
+                if (password.length >= 8) strength++;
+                if (password.match(/[a-z]/) && password.match(/[A-Z]/)) strength++;
+                if (password.match(/\d/)) strength++;
+
+                strengthBar.className = 'password-strength-bar';
+                if (strength === 1) strengthBar.classList.add('weak');
+                else if (strength === 2) strengthBar.classList.add('medium');
+                else if (strength === 3) strengthBar.classList.add('strong');
+            });
+        }
+
+        // 自动隐藏成功消息
+        const successAlert = document.querySelector('.alert-success');
+        if (successAlert) {
+            setTimeout(() => {
+                successAlert.style.opacity = '0';
+                successAlert.style.transform = 'translateY(-10px)';
+                setTimeout(() => successAlert.remove(), 300);
+            }, 3000);
+        }
+
+        // 头像上传处理
+        window.handleAvatarChange = async function(input) {
+            if (input.files && input.files[0]) {
+                // 检查文件大小
+                const fileSize = input.files[0].size / 1024 / 1024; // 转换为 MB
+                if (fileSize > 2) {
+                    alert('图片大小不能超过 2MB');
+                    input.value = ''; // 清空选择
+                    return;
+                }
+
+                // 检查文件类型
+                const fileType = input.files[0].type;
+                const allowedTypes = ['image/jpeg', 'image/png', 'image/gif'];
+                if (!allowedTypes.includes(fileType)) {
+                    alert('只支持 jpg、jpeg、png、gif 格式的图片');
+                    input.value = ''; // 清空选择
+                    return;
+                }
+
+                try {
+                    // 预览图片
+                    const reader = new FileReader();
+                    const avatarImg = document.querySelector('.avatar-wrapper img');
+                    reader.onload = function(e) {
+                        avatarImg.src = e.target.result;
+                    };
+                    reader.readAsDataURL(input.files[0]);
+
+                    // 创建 FormData
+                    const formData = new FormData();
+                    formData.append('avatar', input.files[0]);
+
+                    // 发送请求
+                    const response = await fetch('/profile/avatar', {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    if (!response.ok) {
+                        throw new Error('上传失败');
+                    }
+
+                    // 上传成功后刷新页面
+                    window.location.reload();
+                } catch (error) {
+                    console.error('上传错误:', error);
+                    alert('头像上传失败，请重试');
+                }
+            }
+        };
+
+        // 表单验证
+        const passwordForm = document.querySelector('form[action="/profile/password"]');
+        if (passwordForm) {
+            passwordForm.addEventListener('submit', function(e) {
+                let hasError = false;
+                const password = document.getElementById('password')?.value || '';
+                const passwordConfirm = document.getElementById('password_confirmation')?.value || '';
+
+                if (password && password !== passwordConfirm) {
+                    e.preventDefault();
+                    hasError = true;
+                    const errorSpan = document.querySelector('[name="password_confirmation"] + .text-danger');
+                    if (!errorSpan) {
+                        const span = document.createElement('span');
+                        span.className = 'text-danger';
+                        span.innerHTML = '<i class="fas fa-exclamation-circle"></i> 两次输入的密码不一致';
+                        document.getElementById('password_confirmation').parentNode.appendChild(span);
+                    }
+                }
+
+                if (hasError) {
+                    const firstError = passwordForm.querySelector('.text-danger');
+                    if (firstError) {
+                        firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                }
+            });
+        }
+    });
+    </script>
+
+    {{ template "templates/layouts/html/footer" .}}
+    {{ template "templates/layouts/html/foot" .}}
+{{ end }} 
